@@ -88,6 +88,7 @@ double Polar_emission::mut_emit(const Branch &branch, double time, double theta,
 }
 
 double Polar_emission::mut_emit_vec(const Branch &branch, double time, double theta, double bin_size, const vector<double> &mut_vec, const vector<double> &query_states, const Node_ptr &node) {
+    double pr = 0.5;
     double emit_prob = 1;
     double old_prob = 1;
     double ll = time - branch.lower_node->time;
@@ -102,7 +103,9 @@ double Polar_emission::mut_emit_vec(const Branch &branch, double time, double th
         double s0 = query_states[k];
         double sm = (sl + su + s0 > 1.5) ? 1.0 : 0.0;
         if (is_root && sm == 0 && sl == 1) {
-            rr = ancestral_prob / (1 - ancestral_prob);
+            assert(ancestral_prob != nullptr);
+            pr = ancestral_prob->at_position(m);
+            rr = pr / (1 - pr);
         } else {
             rr = 1.0;
         }
